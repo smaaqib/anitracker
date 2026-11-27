@@ -39,6 +39,17 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Accept Android SDK licenses
+        run: |
+          set -x
+          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          fi
+          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/tools/bin" ]; then
+            yes | "$ANDROID_HOME/tools/bin/sdkmanager" --licenses || true
+          fi
+          flutter doctor -v || true
+
       - name: Scaffold the android/ directory
         working-directory: flutter
         run: |
@@ -74,11 +85,21 @@ jobs:
 
       - name: Build release APK
         working-directory: flutter
-        run: flutter build apk --release
+        run: |
+          set -o pipefail
+          flutter build apk --release --verbose 2>&1 | tee build-verbose.log
         # Note: no keystore is configured, so Flutter signs the release build
         # with the debug key. The APK installs fine (enable "install unknown
         # apps"), it just isn't Play Store signed. Add your own keystore +
         # android/key.properties to ship a properly signed build.
+
+      - name: Upload verbose build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-verbose-log
+          path: flutter/build-verbose.log
+          retention-days: 7
 
       - name: Stage APK
         run: |

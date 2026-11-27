@@ -25,3 +25,4 @@ flutter/linux/
 flutter/macos/
 flutter/windows/
 flutter/web/
+flutter/build-verbose.log
