@@ -48,7 +48,29 @@ jobs:
           if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/tools/bin" ]; then
             yes | "$ANDROID_HOME/tools/bin/sdkmanager" --licenses || true
           fi
+          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" || true
+          fi
           flutter doctor -v || true
+          # Force every Android module (app + plugins like file_picker) to
+          # compileSdk 36: plugins pin flutter.compileSdkVersion, which lags
+          # what some plugin dependencies require (checkReleaseAarMetadata).
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/force-compile-sdk.gradle" << 'EOF'
+allprojects { project ->
+    project.afterEvaluate {
+        try {
+            def android = project.extensions.findByName('android')
+            if (android != null) {
+                android.compileSdk = 36
+                println("force-compile-sdk: compileSdk=36 for ${project.name}")
+            }
+        } catch (Throwable t) {
+            println("force-compile-sdk: skipped ${project.name}: ${t.message}")
+        }
+    }
+}
+EOF
 
       - name: Scaffold the android/ directory
         working-directory: flutter
@@ -106,11 +128,11 @@ jobs:
         if: failure()
         working-directory: flutter
         run: |
-          grep -iEn -m 200 '(\*\*\* (FAILURE|What went wrong)|Exception:|Caused by|FAILURE:|failed with|Could not|cannot find|Failed to|error:|ERROR|Execution failed|Unsupported|No such)' build-verbose.log > errors.txt || true
-          # GitHub shows at most ~10 annotations per step; keep the last (most relevant) lines.
-          tail -n 12 errors.txt | while IFS= read -r line; do
-            line="$(printf '%s' "$line" | sed 's/%/%25/g' | cut -c1-350)"
-            printf '::error::%s\n' "$line"
+          grep -iEn -m 200 '(\*\*\* (FAILURE|What went wrong)|Exception:|Caused by|FAILURE:|failed with|Could not|cannot find|Failed to|error:|ERROR|Execution failed|Unsupported|No such|requires)' build-verbose.log > errors.txt || true
+          # GitHub shows at most ~10 annotations per step; keep the most relevant context.
+          { grep -B 14 -m 1 'Execution failed for task' build-verbose.log || true; tail -n 6 errors.txt; } | tail -n 16 | while IFS= read -r line; do
+            line="$(printf '%s' "$line" | sed 's/%/%25/g' | cut -c1-300)"
+            [ -n "$line" ] && printf '::error::%s\n' "$line"
           done
 
       - name: Stage APK
