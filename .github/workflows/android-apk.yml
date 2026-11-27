@@ -90,8 +90,6 @@ jobs:
               android/app/src/main/res/values/strings.xml
           fi
           grep -ER 'applicationId|namespace|compileSdk|minSdk|targetSdk|ndkVersion' android/app/build.gradle* android/gradle.properties android/settings.gradle* 2>/dev/null || true
-          echo "--- annotation dump ---"
-          grep -EHR 'compileSdk|minSdk|targetSdk|ndkVersion' android/ 2>/dev/null | head -20 | while IFS= read -r line; do printf '::error::scaffold: %s\n' "$(printf '%s' "$line" | tr '\n' ' ' | cut -c1-300)"; done
           flutter --version
 
       - name: Fetch dependencies
