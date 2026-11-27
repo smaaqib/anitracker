@@ -56,21 +56,22 @@ jobs:
           # compileSdk 36: plugins pin flutter.compileSdkVersion, which lags
           # what some plugin dependencies require (checkReleaseAarMetadata).
           mkdir -p "$HOME/.gradle/init.d"
-          cat > "$HOME/.gradle/init.d/force-compile-sdk.gradle" << 'EOF'
-allprojects { project ->
-    project.afterEvaluate {
-        try {
-            def android = project.extensions.findByName('android')
-            if (android != null) {
-                android.compileSdk = 36
-                println("force-compile-sdk: compileSdk=36 for ${project.name}")
-            }
-        } catch (Throwable t) {
-            println("force-compile-sdk: skipped ${project.name}: ${t.message}")
-        }
-    }
-}
-EOF
+          {
+            echo 'allprojects { project ->'
+            echo '    project.afterEvaluate {'
+            echo '        try {'
+            echo "            def android = project.extensions.findByName('android')"
+            echo '            if (android != null) {'
+            echo '                android.compileSdk = 36'
+            echo "                println(\"force-compile-sdk: compileSdk=36 for ${project.name}\")"
+            echo '            }'
+            echo '        } catch (Throwable t) {'
+            echo "            println(\"force-compile-sdk: skipped for ${t.message}\")"
+            echo '        }'
+            echo '    }'
+            echo '}'
+          } > "$HOME/.gradle/init.d/force-compile-sdk.gradle"
+          cat "$HOME/.gradle/init.d/force-compile-sdk.gradle"
 
       - name: Scaffold the android/ directory
         working-directory: flutter
