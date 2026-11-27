@@ -63,10 +63,10 @@ jobs:
             echo "            def android = project.extensions.findByName('android')"
             echo '            if (android != null) {'
             echo '                android.compileSdk = 36'
-            echo "                println(\"force-compile-sdk: compileSdk=36 for ${project.name}\")"
+            echo '                println("force-compile-sdk: compileSdk=36 applied")'
             echo '            }'
-            echo '        } catch (Throwable t) {'
-            echo "            println(\"force-compile-sdk: skipped for ${t.message}\")"
+            echo '        } catch (Throwable ignored) {'
+            echo "            println('force-compile-sdk: skipped a module')"
             echo '        }'
             echo '    }'
             echo '}'
