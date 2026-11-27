@@ -66,8 +66,9 @@ jobs:
             sed -i -E 's#<string name="app_name">[^<]*</string>#<string name="app_name">Anime Tracker</string>#' \
               android/app/src/main/res/values/strings.xml
           fi
-          echo "--- applicationId/namespace ---"
-          grep -ER 'applicationId|namespace' android/app/build.gradle* || true
+          grep -ER 'applicationId|namespace|compileSdk|minSdk|targetSdk|ndkVersion' android/app/build.gradle* android/gradle.properties android/settings.gradle* 2>/dev/null || true
+          echo "--- annotation dump ---"
+          grep -EHR 'compileSdk|minSdk|targetSdk|ndkVersion' android/ 2>/dev/null | head -20 | while IFS= read -r line; do printf '::error::scaffold: %s\n' "$(printf '%s' "$line" | tr '\n' ' ' | cut -c1-300)"; done
           flutter --version
 
       - name: Fetch dependencies
@@ -100,6 +101,17 @@ jobs:
           name: build-verbose-log
           path: flutter/build-verbose.log
           retention-days: 7
+
+      - name: Surface build errors as annotations
+        if: failure()
+        working-directory: flutter
+        run: |
+          grep -iEn -m 200 '(\*\*\* (FAILURE|What went wrong)|Exception:|Caused by|FAILURE:|failed with|Could not|cannot find|Failed to|error:|ERROR|Execution failed|Unsupported|No such)' build-verbose.log > errors.txt || true
+          # GitHub shows at most ~10 annotations per step; keep the last (most relevant) lines.
+          tail -n 12 errors.txt | while IFS= read -r line; do
+            line="$(printf '%s' "$line" | sed 's/%/%25/g' | cut -c1-350)"
+            printf '::error::%s\n' "$line"
+          done
 
       - name: Stage APK
         run: |
