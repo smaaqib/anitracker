@@ -3,3 +3,11 @@ dist
 coverage
 .DS_Store
 *.local
+
+# Android (Jetpack Compose) — build artifacts and local machine state
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/app/release/

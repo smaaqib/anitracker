@@ -34,6 +34,14 @@ Developed and verified with Node 22 / npm 10. No environment variables or secret
 - **Backup** — versioned JSON export/import (schema v1) with validation, an import preview (new / duplicates / invalid counts) and a skip-or-replace duplicate strategy; invalid backups never touch existing data. CSV export included.
 - **Appearance** — light / dark / system theme, persisted, with readable contrast and pre-paint theme application (no flash).
 
+## Android app
+
+A native **Kotlin + Jetpack Compose** port lives in [`android/`](android/README.md): local-first
+(Room + SharedPreferences, no account), same domain rules as this web app, and JSON backups that
+round-trip between web and Android (shared `anitracker` schema v1). It has never been compiled in
+this environment — read [android/README.md](android/README.md) before building; it documents the
+Android Studio setup and everything that is still unverified.
+
 ## Project layout
 
 ```
