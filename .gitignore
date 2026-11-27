@@ -11,3 +11,17 @@ android/local.properties
 android/.idea/
 android/*.iml
 android/app/release/
+
+# Flutter — generated scaffold & build artifacts
+flutter/.dart_tool/
+flutter/.flutter-plugins
+flutter/.flutter-plugins-dependencies
+flutter/.metadata
+flutter/build/
+flutter/dist/
+flutter/android/
+flutter/ios/
+flutter/linux/
+flutter/macos/
+flutter/windows/
+flutter/web/

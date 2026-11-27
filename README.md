@@ -34,17 +34,34 @@ Developed and verified with Node 22 / npm 10. No environment variables or secret
 - **Backup** — versioned JSON export/import (schema v1) with validation, an import preview (new / duplicates / invalid counts) and a skip-or-replace duplicate strategy; invalid backups never touch existing data. CSV export included.
 - **Appearance** — light / dark / system theme, persisted, with readable contrast and pre-paint theme application (no flash).
 
-## Android app
+## Android app (Flutter)
 
-A native **Kotlin + Jetpack Compose** port lives in [`android/`](android/README.md): local-first
-(Room + SharedPreferences, no account), same domain rules as this web app, and JSON backups that
-round-trip between web and Android (shared `anitracker` schema v1). It has never been compiled in
-this environment — read [android/README.md](android/README.md) before building; it documents the
-Android Studio setup and everything that is still unverified.
+A native **Flutter** port lives in [`flutter/`](#): local-first (your library, notes, ratings and
+progress stored on the device — SharedPreferences, no account, no analytics), the same domain rules
+as this web app, and JSON backups that round-trip between web and Android (shared `anitracker`
+schema v1).
+
+**Download the APK:** every push to the working branch builds and publishes an installable release
+APK to the rolling [**android-latest** release](https://github.com/smaaqib/anitracker/releases/tag/android-latest)
+(`anime-tracker-latest.apk`). The build runs on GitHub Actions
+([workflow](.github/workflows/android-apk.yml)), not on your machine — open the link, download, copy
+to your phone, allow "install unknown apps". Requires Android 8.0 (API 26)+.
+
+Notes:
+
+- The APK is signed with the **debug key** (no Play signing keystore is configured), so Play Protect
+  may warn during install. Uninstalling deletes your data — export a backup first.
+- Catalog search uses MyAnimeList via the free Jikan API and needs a network connection; everything
+  already in your library works fully offline.
+- The Flutter project's `android/` scaffold is generated in CI (`flutter create`) and is intentionally
+  not committed. To hack on it locally: install Flutter, `cd flutter`, `flutter create --platforms android
+  --org com.anitracker --project-name anime_tracker .`, then `flutter run` / `flutter build apk`.
 
 ## Project layout
 
 ```
+flutter/                The Android app (Dart/Flutter): lib/src/{models,library_logic,transfer,jikan,...}.dart
+.github/workflows/      android-apk.yml — CI that builds and publishes the release APK
 src/
   types.ts              Shared domain types (AnimeMetadata vs LibraryEntry — provider vs user data)
   domain/               Pure, unit-tested logic: library ops, stats, sanitize/migrate, JSON/CSV transfer

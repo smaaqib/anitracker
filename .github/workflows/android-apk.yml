@@ -1,0 +1,130 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [arena/2b5b24d2-anitracker]
+    paths:
+      - 'flutter/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or tag to build'
+        required: false
+        default: 'arena/2b5b24d2-anitracker'
+
+permissions:
+  contents: write # create/update the rolling "android-latest" release
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Scaffold the android/ directory
+        working-directory: flutter
+        run: |
+          set -euxo pipefail
+          # The repo intentionally does not commit Flutter's android/ scaffold
+          # (wrapper jar, gradle files). Generate it with the same Flutter
+          # version the build uses, then restore our lib/ and pubspec.yaml.
+          SCAFFOLD="$(mktemp -d)/scaffold"
+          flutter create --platforms=android --org com.anitracker --project-name anime_tracker "$SCAFFOLD"
+          rm -rf android
+          cp -R "$SCAFFOLD/android" android
+          # Display name shown under the app icon.
+          if [ -f android/app/src/main/res/values/strings.xml ]; then
+            sed -i -E 's#<string name="app_name">[^<]*</string>#<string name="app_name">Anime Tracker</string>#' \
+              android/app/src/main/res/values/strings.xml
+          fi
+          echo "--- applicationId/namespace ---"
+          grep -ER 'applicationId|namespace' android/app/build.gradle* || true
+          flutter --version
+
+      - name: Fetch dependencies
+        working-directory: flutter
+        run: flutter pub get
+
+      - name: Analyze (informational — does not block the APK)
+        working-directory: flutter
+        continue-on-error: true
+        run: flutter analyze
+
+      - name: Run unit tests
+        working-directory: flutter
+        run: flutter test
+
+      - name: Build release APK
+        working-directory: flutter
+        run: flutter build apk --release
+        # Note: no keystore is configured, so Flutter signs the release build
+        # with the debug key. The APK installs fine (enable "install unknown
+        # apps"), it just isn't Play Store signed. Add your own keystore +
+        # android/key.properties to ship a properly signed build.
+
+      - name: Stage APK
+        run: |
+          set -euxo pipefail
+          mkdir -p dist
+          cp flutter/build/app/outputs/flutter-apk/app-release.apk \
+            "dist/anime-tracker-${GITHUB_RUN_NUMBER}.apk"
+          cp flutter/build/app/outputs/flutter-apk/app-release.apk \
+            dist/anime-tracker-latest.apk
+          ls -la dist/
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-tracker-apk
+          path: dist/anime-tracker-*.apk
+          retention-days: 90
+
+      - name: Publish rolling GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Anime Tracker — Android APK (latest)
+          body: |
+            ## Anime Tracker for Android — latest build
+
+            Built automatically from `${{ github.sha }}` by the
+            [Build Android APK](${{ github.server_url }}/${{ github.repository }}/actions/workflows/android-apk.yml)
+            workflow. This tag is re-published on every push to the branch.
+
+            **Download:** `anime-tracker-latest.apk` below.
+
+            **Install:** copy it to your phone and open it — you'll need to allow
+            installing apps from unknown sources, since this build is signed with
+            the debug key (no Play Store signing keystore is configured).
+            Requires Android 8.0 (API 26) or newer.
+
+            **What it is:** a local-first anime tracker — your library, notes,
+            ratings and progress are stored on the device only. Catalog search
+            uses MyAnimeList via the free Jikan API and needs a network
+            connection; everything already in your library works fully offline.
+            No account, no analytics, nothing leaves the phone except catalog
+            lookups. JSON backups round-trip with the web app's exports.
+
+            **Privacy:** nothing is uploaded. Uninstalling deletes your data.
+            Export a JSON backup from Settings before uninstalling.
+          files: dist/anime-tracker-latest.apk
+          prerelease: false
+          make_latest: true
