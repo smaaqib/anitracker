@@ -142,15 +142,15 @@ class JikanClient {
         'Accept': 'application/json',
         'User-Agent': 'AnimeTracker/1.0 (+https://github.com/smaaqib/anitracker)',
       }).timeout(_timeout);
-    } on SocketException {
+    } on SocketException catch (e) {
       throw CatalogException(CatalogErrorKind.network,
-          'Could not reach the catalog service. Check your connection and retry.');
-    } on TimeoutException {
+          'Could not reach the catalog service. Check your connection and retry. (${e.osError?.message ?? e.message})');
+    } on TimeoutException catch (_) {
       throw CatalogException(CatalogErrorKind.network,
           'The catalog service took too long to respond. Retry shortly.');
-    } on http.ClientException {
+    } on http.ClientException catch (e) {
       throw CatalogException(CatalogErrorKind.network,
-          'Could not reach the catalog service. Check your connection and retry.');
+          'Could not reach the catalog service. Check your connection and retry. (${e.message})');
     }
 
     if (response.statusCode == 429) {

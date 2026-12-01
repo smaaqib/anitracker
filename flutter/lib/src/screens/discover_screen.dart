@@ -224,7 +224,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
           CatalogErrorKind.network => (
               'Catalog unreachable',
-              'You may be offline. Your saved library still works — retry, or add the title manually.',
+              _errorMessage.isEmpty
+                  ? 'You may be offline. Your saved library still works — retry, or add the title manually.'
+                  : 'You may be offline. Your saved library still works — retry, or add the title manually. Details: $_errorMessage',
               Icons.cloud_off_outlined,
             ),
           CatalogErrorKind.notFound => (

@@ -84,6 +84,16 @@ jobs:
           flutter create --platforms=android --org com.anitracker --project-name anime_tracker "$SCAFFOLD"
           rm -rf android
           cp -R "$SCAFFOLD/android" android
+          # Flutter's main AndroidManifest.xml does NOT declare INTERNET (it only
+          # ships in debug/profile overlays), so release APKs cannot open
+          # sockets. Inject it into the main manifest and verify it landed.
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
+            sed -i -E 's#(<manifest[^>]*>)#\1\n    <uses-permission android:name="android.permission.INTERNET"/>#' "$MANIFEST"
+          fi
+          echo "--- main-manifest permissions ---"
+          grep -n 'uses-permission' "$MANIFEST"
+          grep -q 'android.permission.INTERNET' "$MANIFEST"
           # Display name shown under the app icon.
           if [ -f android/app/src/main/res/values/strings.xml ]; then
             sed -i -E 's#<string name="app_name">[^<]*</string>#<string name="app_name">Anime Tracker</string>#' \
@@ -169,6 +179,12 @@ jobs:
             installing apps from unknown sources, since this build is signed with
             the debug key (no Play Store signing keystore is configured).
             Requires Android 8.0 (API 26) or newer.
+
+            **Upgrading?** Builds published before 2026-12-02 shipped without the
+            Android INTERNET permission (Flutter only adds it to debug/profile
+            manifests), so catalog search failed with "Catalog unreachable"
+            even with a good connection. Install this latest build over the old
+            one — it keeps your data.
 
             **What it is:** a local-first anime tracker — your library, notes,
             ratings and progress are stored on the device only. Catalog search
