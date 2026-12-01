@@ -1,6 +1,6 @@
 /* ============================================================
    Anime Tracker — calm, anime-inspired design system
-   Light: warm paper. Dark: deep ink. Accent: persimmon.
+   Light: warm paper. Dark: deep ink. Accent: leaf green.
    ============================================================ */
 
 :root {
@@ -23,22 +23,22 @@
 /* ---------- Light theme (default + explicit) ---------- */
 :root,
 :root[data-theme="light"] {
-  --bg: #f6f3ed;
-  --bg-grain: radial-gradient(1200px 600px at 85% -10%, rgb(180 67 42 / 0.07), transparent 60%);
-  --surface: #fffdf9;
-  --surface-2: #efece5;
+  --bg: #f3f6f0;
+  --bg-grain: radial-gradient(1200px 600px at 85% -10%, rgb(62 124 79 / 0.07), transparent 60%);
+  --surface: #fbfdf8;
+  --surface-2: #e8ece3;
   --elevated: #ffffff;
   --text: #26282e;
   --text-strong: #17181d;
   --muted: #60646e;
-  --border: #e3ded2;
-  --border-strong: #cfc8b8;
-  --accent: #b4432a;
-  --accent-hover: #9e3820;
+  --border: #dde3d8;
+  --border-strong: #c3cbb9;
+  --accent: #3e7c4f;
+  --accent-hover: #336a43;
   --on-accent: #ffffff;
-  --accent-soft: rgb(180 67 42 / 0.12);
-  --accent-soft-strong: rgb(180 67 42 / 0.2);
-  --focus: #b4432a;
+  --accent-soft: rgb(62 124 79 / 0.12);
+  --accent-soft-strong: rgb(62 124 79 / 0.2);
+  --focus: #3e7c4f;
 
   --status-watching-bg: #e2efe6;  --status-watching-fg: #175e33;  --status-watching-dot: #1f7a44;
   --status-planned-bg: #e5eaf4;   --status-planned-fg: #2b4270;   --status-planned-dot: #3c5a92;
@@ -46,28 +46,28 @@
   --status-on_hold-bg: #f3e9dd;   --status-on_hold-fg: #6e4416;   --status-on_hold-dot: #a56a24;
   --status-dropped-bg: #efe4e4;   --status-dropped-fg: #64302f;   --status-dropped-dot: #8f4645;
 
-  --track: #e7e3d9;
+  --track: #e1e7db;
   color-scheme: light;
 }
 
 /* ---------- Dark theme (explicit) ---------- */
 :root[data-theme="dark"] {
-  --bg: #14161c;
-  --bg-grain: radial-gradient(1200px 600px at 85% -10%, rgb(224 120 86 / 0.09), transparent 60%);
-  --surface: #1b1e26;
-  --surface-2: #232733;
-  --elevated: #222632;
-  --text: #e6e4de;
-  --text-strong: #f4f2ec;
-  --muted: #a2a5b1;
-  --border: #2d313e;
-  --border-strong: #3f4454;
-  --accent: #e07856;
-  --accent-hover: #ec8f70;
-  --on-accent: #26120b;
-  --accent-soft: rgb(224 120 86 / 0.16);
-  --accent-soft-strong: rgb(224 120 86 / 0.3);
-  --focus: #eda483;
+  --bg: #121711;
+  --bg-grain: radial-gradient(1200px 600px at 85% -10%, rgb(126 205 158 / 0.09), transparent 60%);
+  --surface: #1a201b;
+  --surface-2: #222922;
+  --elevated: #202722;
+  --text: #e3e6de;
+  --text-strong: #f0f2ec;
+  --muted: #a0aa9e;
+  --border: #2c342c;
+  --border-strong: #3d463d;
+  --accent: #8fd0a2;
+  --accent-hover: #a4dcb5;
+  --on-accent: #10241a;
+  --accent-soft: rgb(143 208 162 / 0.16);
+  --accent-soft-strong: rgb(143 208 162 / 0.3);
+  --focus: #a4dcb5;
 
   --status-watching-bg: rgb(64 160 106 / 0.18);  --status-watching-fg: #8fdcb0;  --status-watching-dot: #4fc98a;
   --status-planned-bg: rgb(115 150 225 / 0.18);  --status-planned-fg: #a9c2f0;  --status-planned-dot: #7aa2e8;
@@ -75,29 +75,29 @@
   --status-on_hold-bg: rgb(214 148 84 / 0.17);   --status-on_hold-fg: #eec39a;  --status-on_hold-dot: #dda35f;
   --status-dropped-bg: rgb(190 105 105 / 0.17);  --status-dropped-fg: #dfa6a6;  --status-dropped-dot: #c97d7d;
 
-  --track: #2b2f3b;
+  --track: #2a322a;
   color-scheme: dark;
 }
 
 /* ---------- System preference ---------- */
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --bg: #14161c;
-    --bg-grain: radial-gradient(1200px 600px at 85% -10%, rgb(224 120 86 / 0.09), transparent 60%);
-    --surface: #1b1e26;
-    --surface-2: #232733;
-    --elevated: #222632;
-    --text: #e6e4de;
-    --text-strong: #f4f2ec;
-    --muted: #a2a5b1;
-    --border: #2d313e;
-    --border-strong: #3f4454;
-    --accent: #e07856;
-    --accent-hover: #ec8f70;
-    --on-accent: #26120b;
-    --accent-soft: rgb(224 120 86 / 0.16);
-    --accent-soft-strong: rgb(224 120 86 / 0.3);
-    --focus: #eda483;
+    --bg: #121711;
+    --bg-grain: radial-gradient(1200px 600px at 85% -10%, rgb(126 205 158 / 0.09), transparent 60%);
+    --surface: #1a201b;
+    --surface-2: #222922;
+    --elevated: #202722;
+    --text: #e3e6de;
+    --text-strong: #f0f2ec;
+    --muted: #a0aa9e;
+    --border: #2c342c;
+    --border-strong: #3d463d;
+    --accent: #8fd0a2;
+    --accent-hover: #a4dcb5;
+    --on-accent: #10241a;
+    --accent-soft: rgb(143 208 162 / 0.16);
+    --accent-soft-strong: rgb(143 208 162 / 0.3);
+    --focus: #a4dcb5;
 
     --status-watching-bg: rgb(64 160 106 / 0.18);  --status-watching-fg: #8fdcb0;  --status-watching-dot: #4fc98a;
     --status-planned-bg: rgb(115 150 225 / 0.18);  --status-planned-fg: #a9c2f0;  --status-planned-dot: #7aa2e8;
@@ -105,7 +105,7 @@
     --status-on_hold-bg: rgb(214 148 84 / 0.17);   --status-on_hold-fg: #eec39a;  --status-on_hold-dot: #dda35f;
     --status-dropped-bg: rgb(190 105 105 / 0.17);  --status-dropped-fg: #dfa6a6;  --status-dropped-dot: #c97d7d;
 
-    --track: #2b2f3b;
+    --track: #2a322a;
     color-scheme: dark;
   }
 }
@@ -265,7 +265,7 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-
   justify-content: center;
   width: 40px; height: 40px;
   border-radius: 12px;
-  background: linear-gradient(150deg, var(--accent), #7e2b1b);
+  background: linear-gradient(150deg, var(--accent), #2c5a3d);
   color: #fdf3ee;
   flex-shrink: 0;
 }
@@ -735,7 +735,7 @@ input[type="date"].text-input { color-scheme: inherit; }
 .progress-track.slim { height: 5px; margin-top: 4px; }
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), #d98a4b);
+  background: linear-gradient(90deg, var(--accent), #a7dcb9);
   border-radius: 999px;
   transition: width 0.25s ease;
   min-width: 0;
@@ -1269,7 +1269,7 @@ input[type="date"].text-input { color-scheme: inherit; }
 .bar-track { height: 12px; background: var(--track); border-radius: 999px; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; min-width: 2px; }
 .bar-value { font-size: 0.84rem; font-weight: 750; text-align: right; font-variant-numeric: tabular-nums; }
-.bar-fill-genre { background: linear-gradient(90deg, var(--accent), #d98a4b); }
+.bar-fill-genre { background: linear-gradient(90deg, var(--accent), #a7dcb9); }
 .bar-fill-watching { background: var(--status-watching-dot); }
 .bar-fill-planned { background: var(--status-planned-dot); }
 .bar-fill-completed { background: var(--status-completed-dot); }
@@ -1298,12 +1298,12 @@ input[type="date"].text-input { color-scheme: inherit; }
 .trend-bar-wrap { flex: 1; display: flex; align-items: flex-end; width: 100%; justify-content: center; }
 .trend-bar {
   width: min(34px, 70%);
-  background: linear-gradient(180deg, var(--accent), #a4502e);
+  background: linear-gradient(180deg, var(--accent), #2c5a3d);
   border-radius: 6px 6px 3px 3px;
   min-height: 3px;
   transition: height 0.4s ease;
 }
-.rating-bar { background: linear-gradient(180deg, #d98a4b, #a4502e); }
+.rating-bar { background: linear-gradient(180deg, #a7dcb9, #3e7c4f); }
 .trend-label {
   font-size: 0.68rem;
   color: var(--muted);

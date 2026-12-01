@@ -67,7 +67,18 @@ class LibraryModel extends ChangeNotifier {
     return null;
   }
 
-  Future<void> _persist() async {
+  // Saves are chained so a write always serializes the newest in-memory state
+  // (items lists are replaced, never mutated in place). Without this, an
+  // older in-flight write could land after a newer one and clobber it.
+  Future<void> _persistChain = Future<void>.value();
+
+  Future<void> _persist() {
+    final next = _persistChain.then((_) => _doPersist());
+    _persistChain = next;
+    return next;
+  }
+
+  Future<void> _doPersist() async {
     try {
       await _store.save(_items, _theme, _libraryView);
       _persistenceFailed = false;

@@ -36,6 +36,7 @@ class DiscoverScreen extends StatefulWidget {
 class _DiscoverScreenState extends State<DiscoverScreen> {
   final TextEditingController _query = TextEditingController();
   Timer? _debounce;
+  int _requestId = 0;
   _SearchStatus _status = _SearchStatus.idle;
   CatalogErrorKind? _errorKind;
   String _errorMessage = '';
@@ -58,12 +59,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Future<void> _runSearch(String raw) async {
     final q = raw.trim();
     if (q.isEmpty) {
+      _requestId += 1; // invalidate any in-flight search
       setState(() {
         _status = _SearchStatus.idle;
         _results = const [];
       });
       return;
     }
+    final requestId = ++_requestId;
     setState(() {
       _status = _SearchStatus.loading;
       _lastQuery = q;
@@ -71,20 +74,20 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     try {
       final model = context.read<LibraryModel>();
       final results = await model.searchCatalog(q);
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         _status = _SearchStatus.ready;
         _results = results;
       });
     } on CatalogException catch (e) {
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         _status = _SearchStatus.error;
         _errorKind = e.kind;
         _errorMessage = e.message;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         _status = _SearchStatus.error;
         _errorKind = CatalogErrorKind.network;
