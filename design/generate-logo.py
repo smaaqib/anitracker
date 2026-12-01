@@ -151,8 +151,11 @@ def main():
         art_sq.resize((sz, sz), Image.LANCZOS).save(f'design/android-icon/mipmap-{d}/ic_launcher.png')
         art_round.resize((sz, sz), Image.LANCZOS).save(f'design/android-icon/mipmap-{d}/ic_launcher_round.png')
 
-    build_mark_only(432, int(432 * 0.66)).save('design/android-icon/ic_launcher_foreground.png')
-    build_mono(432, int(432 * 0.66)).save('design/android-icon/ic_launcher_monochrome.png')
+    # Adaptive + mono layers fill the circle inscribed in the canvas (radius 216px):
+    # mark extremes sit 420 design units from centre, so height 345px keeps everything
+    # inside radius 202px — invisible to any real launcher mask, fills the circle boldly.
+    build_mark_only(432, 345).save('design/android-icon/ic_launcher_foreground.png')
+    build_mono(432, 330).save('design/android-icon/ic_launcher_monochrome.png')
 
     master.resize((64, 64), Image.LANCZOS).save('public/favicon.png')
     opaque = Image.new('RGB', (1024, 1024), BG)
