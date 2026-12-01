@@ -6,6 +6,7 @@ on:
     paths:
       - 'flutter/**'
       - '.github/workflows/android-apk.yml'
+      - 'design/**' # app icon artwork installed over Flutter's default during scaffold
   workflow_dispatch:
     inputs:
       ref:
