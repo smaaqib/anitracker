@@ -11,7 +11,6 @@ import {
   Sun,
   TriangleAlert,
   X,
-  Clapperboard,
 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 
@@ -59,7 +58,7 @@ export function Layout() {
       <aside className="sidebar" aria-label="Primary navigation">
         <NavLink to="/" className="wordmark" end>
           <span className="wordmark-mark" aria-hidden="true">
-            <Clapperboard size={24} strokeWidth={1.8} />
+            <img src="/favicon.png" alt="" width={40} height={40} className="wordmark-logo" />
           </span>
           <span className="wordmark-text">
             Anime<em>Tracker</em>
@@ -90,7 +89,7 @@ export function Layout() {
       <header className="mobile-topbar">
         <NavLink to="/" className="wordmark compact" end aria-label="Anime Tracker home">
           <span className="wordmark-mark" aria-hidden="true">
-            <Clapperboard size={20} strokeWidth={1.8} />
+            <img src="/favicon.png" alt="" width={32} height={32} className="wordmark-logo" />
           </span>
           <span className="wordmark-text">
             Anime<em>Tracker</em>

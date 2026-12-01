@@ -1,5 +1,7 @@
 # Anime Tracker
 
+<p align="center"><img src="design/logo-512.png" alt="Anime Tracker logo" width="160" /></p>
+
 A calm, local-first anime tracker for the browser. Search the MyAnimeList catalog (via [Tenrai](https://tenrai.org) — the free, no-key, Jikan v4-compatible API that succeeded the discontinued api.jikan.moe — no account, no API key), add titles to your library, log episodes, rate what you finish, and see statistics computed from your own data.
 
 All tracking data lives in **this browser's local storage**. There is no backend, no account and no analytics.

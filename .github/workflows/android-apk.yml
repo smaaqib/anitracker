@@ -94,6 +94,35 @@ jobs:
           echo "--- main-manifest permissions ---"
           grep -n 'uses-permission' "$MANIFEST"
           grep -q 'android.permission.INTERNET' "$MANIFEST"
+          # Replace Flutter's default launcher icons with the real app icon:
+          # legacy icons (all densities) + adaptive icon (background/foreground/monochrome).
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp "../design/android-icon/mipmap-$d/ic_launcher.png" "android/app/src/main/res/mipmap-$d/ic_launcher.png"
+            cp "../design/android-icon/mipmap-$d/ic_launcher_round.png" "android/app/src/main/res/mipmap-$d/ic_launcher_round.png"
+          done
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/drawable
+          cp "../design/android-icon/ic_launcher_foreground.png" android/app/src/main/res/drawable/ic_launcher_foreground.png
+          cp "../design/android-icon/ic_launcher_monochrome.png" android/app/src/main/res/drawable/ic_launcher_monochrome.png
+          for name in ic_launcher ic_launcher_round; do
+            {
+              echo '<?xml version="1.0" encoding="utf-8"?>'
+              echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">'
+              echo '    <background android:drawable="@color/ic_launcher_background"/>'
+              echo '    <foreground android:drawable="@drawable/ic_launcher_foreground"/>'
+              echo '    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>'
+              echo '</adaptive-icon>'
+            } > "android/app/src/main/res/mipmap-anydpi-v26/$name.xml"
+          done
+          if grep -q 'ic_launcher_background' android/app/src/main/res/values/colors.xml 2>/dev/null; then
+            sed -i -E 's|(<color name="ic_launcher_background">)[^<]*(</color>)|\1#16362B\2|' android/app/src/main/res/values/colors.xml
+          else
+            {
+              echo '<?xml version="1.0" encoding="utf-8"?>'
+              echo '<resources><color name="ic_launcher_background">#16362B</color></resources>'
+            } > android/app/src/main/res/values/ic_launcher_background.xml
+          fi
+          echo "--- launcher icon files ---"
+          ls android/app/src/main/res/mipmap-*/ic_launcher* | head; ls android/app/src/main/res/mipmap-anydpi-v26/
           # Display name shown under the app icon.
           if [ -f android/app/src/main/res/values/strings.xml ]; then
             sed -i -E 's#<string name="app_name">[^<]*</string>#<string name="app_name">Anime Tracker</string>#' \
