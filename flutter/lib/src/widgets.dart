@@ -111,7 +111,7 @@ class MetaChip extends StatelessWidget {
   }
 }
 
-class EpisodeStepper extends StatelessWidget {
+class EpisodeStepper extends StatefulWidget {
   const EpisodeStepper({
     super.key,
     required this.value,
@@ -126,24 +126,113 @@ class EpisodeStepper extends StatelessWidget {
   final String increaseLabel;
 
   @override
+  State<EpisodeStepper> createState() => _EpisodeStepperState();
+}
+
+/// Minus/plus stepper with a directly editable number field in the middle,
+/// so jumping to e.g. 45 never means tapping + 45 times.
+class _EpisodeStepperState extends State<EpisodeStepper> {
+  late final TextEditingController _controller =
+      TextEditingController(text: '${widget.value}');
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocusChanged);
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_onFocusChanged);
+    _focus.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(EpisodeStepper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // External changes (e.g. stepper taps) overwrite the field only while it
+    // is not being edited, so typing is never interrupted.
+    if (!_focus.hasFocus && _controller.text != '${widget.value}') {
+      _controller.text = '${widget.value}';
+    }
+  }
+
+  void _onFocusChanged() {
+    if (!_focus.hasFocus) _commit();
+  }
+
+  /// Parse the field, clamp, apply, and normalize the displayed text.
+  /// Unparseable input reverts to the last saved value — never crashes.
+  void _commit() {
+    final parsed = int.tryParse(_controller.text.trim());
+    if (parsed == null) {
+      _controller.text = '${widget.value}';
+      return;
+    }
+    final clamped = parsed.clamp(0, 1000000);
+    if (clamped != widget.value) widget.onChanged(clamped);
+    if (_controller.text != '$clamped') _controller.text = '$clamped';
+  }
+
+  int get _current => int.tryParse(_controller.text.trim()) ?? widget.value;
+
+  @override
   Widget build(BuildContext context) {
+    final outline = Theme.of(context).colorScheme.outline;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton.outlined(
-          onPressed: value > 0 ? () => onChanged((value - 1).clamp(0, 1000000)) : null,
+          onPressed: widget.value > 0 || _current > 0
+              ? () {
+                  final base = _current;
+                  widget.onChanged((base - 1).clamp(0, 1000000));
+                }
+              : null,
           icon: const Icon(Icons.remove, size: 18),
-          tooltip: decreaseLabel,
+          tooltip: widget.decreaseLabel,
         ),
         SizedBox(
-          width: 44,
-          child: Text('$value',
-              textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+          width: 64,
+          child: TextField(
+            controller: _controller,
+            focusNode: _focus,
+            textAlign: TextAlign.center,
+            keyboardType: const TextInputType.numberWithOptions(signed: false),
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: outline),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: outline),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.6),
+              ),
+            ),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+            onSubmitted: (_) {
+              _commit();
+              _focus.unfocus();
+            },
+            onEditingComplete: _commit,
+          ),
         ),
         IconButton.outlined(
-          onPressed: () => onChanged(value + 1),
+          onPressed: () => widget.onChanged((_current + 1).clamp(0, 1000000)),
           icon: const Icon(Icons.add, size: 18),
-          tooltip: increaseLabel,
+          tooltip: widget.increaseLabel,
         ),
       ],
     );
@@ -158,27 +247,42 @@ class RatingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    // Two-line layout: stars expand to fill the width so the row always fits
+    // inside its card on any screen size.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Your rating',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-        const SizedBox(width: 10),
-        for (var n = 1; n <= 10; n++)
-          IconButton(
-            onPressed: () => onRate(rating == n ? null : n),
-            iconSize: 18,
-            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-            padding: EdgeInsets.zero,
-            icon: Icon(
-              rating != null && n <= rating! ? Icons.star_rounded : Icons.star_border_rounded,
-              color: rating != null && n <= rating! ? const Color(0xFFD9A43B) : null,
-              semanticLabel: 'Rate $n out of 10',
+        Row(
+          children: [
+            const Text('Your rating',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            const Spacer(),
+            Text(
+              rating != null ? '$rating/10' : 'Not rated',
+              style: TextStyle(
+                  fontSize: 11, fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
-            tooltip: 'Rate $n out of 10',
-          ),
-        SizedBox(
-          width: 48,
-          child: Text(rating != null ? '$rating/10' : '—', style: const TextStyle(fontSize: 11)),
+          ],
+        ),
+        Row(
+          children: [
+            for (var n = 1; n <= 10; n++)
+              Expanded(
+                child: IconButton(
+                  onPressed: () => onRate(rating == n ? null : n),
+                  iconSize: 21,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minHeight: 42, minWidth: 0),
+                  icon: Icon(
+                    rating != null && n <= rating! ? Icons.star_rounded : Icons.star_border_rounded,
+                    color: rating != null && n <= rating! ? const Color(0xFFD9A43B) : null,
+                    semanticLabel: 'Rate $n out of 10',
+                  ),
+                  tooltip: 'Rate $n out of 10',
+                ),
+              ),
+          ],
         ),
       ],
     );

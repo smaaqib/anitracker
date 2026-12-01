@@ -435,12 +435,12 @@ class _TrackingPanelState extends State<_TrackingPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          const Text('Status', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
+          const SizedBox(height: 12),
+          const _SectionLabel('Status'),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 6,
-            runSpacing: 4,
+            runSpacing: 6,
             children: [
               for (final status in statusOrder)
                 ChoiceChip(
@@ -450,119 +450,198 @@ class _TrackingPanelState extends State<_TrackingPanel> {
                 ),
             ],
           ),
-          const Divider(height: 24),
-          Row(
-            children: [
-              const Expanded(
-                child: Text('Episodes', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-              ),
-              StatusChip(status: entry.status),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Row(
-            children: [
-              EpisodeStepper(
-                value: entry.episodesWatched,
-                onChanged: (v) => model.setProgress(meta.id, v),
-                decreaseLabel: 'Decrease episodes watched',
-                increaseLabel: 'Increase episodes watched',
-              ),
-              if (showTotal) ...[
-                const SizedBox(width: 10),
-                Text('/ $total',
-                    style: TextStyle(
-                        fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 14),
+          _TonalSection(
+            label: 'Progress',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text('Episodes', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    ),
+                    StatusChip(status: entry.status),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    EpisodeStepper(
+                      value: entry.episodesWatched,
+                      onChanged: (v) => model.setProgress(meta.id, v),
+                      decreaseLabel: 'Decrease episodes watched',
+                      increaseLabel: 'Increase episodes watched',
+                    ),
+                    if (showTotal) ...[
+                      const SizedBox(width: 10),
+                      Text('/ $total',
+                          style: TextStyle(
+                              fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                    ],
+                  ],
+                ),
+                if (showTotal) ...[
+                  const SizedBox(height: 8),
+                  ProgressLine(fraction: entry.episodesWatched / total),
+                ],
+                if (exceedsKnownTotal(entry, total)) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Saved progress (${entry.episodesWatched}) exceeds the known total of $total episodes. It was kept — adjust it when you’re sure.',
+                    style: const TextStyle(fontSize: 10.5, color: Color(0xFFC58A1E)),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 72,
+                      child: Text('Rewatches',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    ),
+                    EpisodeStepper(
+                      value: entry.rewatchCount,
+                      onChanged: (v) => model.setRewatchCount(meta.id, v),
+                      decreaseLabel: 'Decrease rewatch count',
+                      increaseLabel: 'Increase rewatch count',
+                    ),
+                  ],
+                ),
               ],
-            ],
-          ),
-          if (showTotal) ...[
-            const SizedBox(height: 6),
-            ProgressLine(fraction: entry.episodesWatched / total),
-          ],
-          if (exceedsKnownTotal(entry, total)) ...[
-            const SizedBox(height: 4),
-            Text(
-              'Saved progress (${entry.episodesWatched}) exceeds the known total of $total episodes. It was kept — adjust it when you’re sure.',
-              style: TextStyle(fontSize: 10.5, color: Theme.of(context).colorScheme.secondary),
-            ),
-          ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              SizedBox(
-                width: 92,
-                child: const Text('Rewatches',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-              ),
-              EpisodeStepper(
-                value: entry.rewatchCount,
-                onChanged: (v) => model.setRewatchCount(meta.id, v),
-                decreaseLabel: 'Decrease rewatch count',
-                increaseLabel: 'Increase rewatch count',
-              ),
-            ],
-          ),
-          const Divider(height: 24),
-          RatingRow(rating: entry.userRating, onRate: (r) => model.setRating(meta.id, r)),
-          const Divider(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _started,
-                  decoration: const InputDecoration(
-                      labelText: 'Started (YYYY-MM-DD)', isDense: true),
-                  keyboardType: TextInputType.datetime,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: _completed,
-                  decoration: const InputDecoration(
-                      labelText: 'Completed (YYYY-MM-DD)', isDense: true),
-                  keyboardType: TextInputType.datetime,
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              TextButton(
-                onPressed: () => _commitDate(_started, (v) => model.setStartedOn(meta.id, v)),
-                child: const Text('Set start date'),
-              ),
-              TextButton(
-                onPressed: () => _commitDate(_completed, (v) => model.setCompletedOn(meta.id, v)),
-                child: const Text('Set completion date'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          TextField(
-            controller: _tags,
-            decoration: const InputDecoration(labelText: 'Tags (comma separated)', isDense: true),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _notes,
-            minLines: 2,
-            maxLines: 6,
-            decoration: const InputDecoration(
-              labelText: 'Notes (saved on this device)',
-              border: OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 10),
-          FilledButton(
-            onPressed: () {
-              model.setNotes(meta.id, _notes.text);
-              model.setTags(meta.id, _tags.text);
-              model.notifyMessage('Notes and tags saved.');
-            },
-            child: const Text('Save notes & tags'),
+          const SizedBox(height: 14),
+          _TonalSection(
+            child: RatingRow(rating: entry.userRating, onRate: (r) => model.setRating(meta.id, r)),
           ),
+          const SizedBox(height: 14),
+          _TonalSection(
+            label: 'Dates',
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _started,
+                        decoration: const InputDecoration(
+                            labelText: 'Started', hintText: 'YYYY-MM-DD', isDense: true),
+                        keyboardType: TextInputType.datetime,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextField(
+                        controller: _completed,
+                        decoration: const InputDecoration(
+                            labelText: 'Completed', hintText: 'YYYY-MM-DD', isDense: true),
+                        keyboardType: TextInputType.datetime,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () => _commitDate(_started, (v) => model.setStartedOn(meta.id, v)),
+                      child: const Text('Set start date'),
+                    ),
+                    TextButton(
+                      onPressed: () => _commitDate(_completed, (v) => model.setCompletedOn(meta.id, v)),
+                      child: const Text('Set completion date'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _TonalSection(
+            label: 'Tags & notes',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _tags,
+                  decoration: const InputDecoration(labelText: 'Tags (comma separated)', isDense: true),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _notes,
+                  minLines: 2,
+                  maxLines: 6,
+                  decoration: const InputDecoration(
+                    labelText: 'Notes (saved on this device)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () {
+                model.setNotes(meta.id, _notes.text);
+                model.setTags(meta.id, _tags.text);
+                model.notifyMessage('Notes and tags saved.');
+              },
+              child: const Text('Save notes & tags'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+/// Small caps-ish section label used inside the tracking panel.
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text.toUpperCase(),
+      style: TextStyle(
+        fontSize: 10.5,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.1,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+/// Grouped tracking section: calm tonal background instead of a hairline divider.
+class _TonalSection extends StatelessWidget {
+  const _TonalSection({this.label, required this.child});
+
+  final String? label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (label != null) ...[
+            _SectionLabel(label!),
+            const SizedBox(height: 8),
+          ],
+          child,
         ],
       ),
     );
