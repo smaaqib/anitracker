@@ -204,7 +204,7 @@ export function AnimeDetailPage() {
               ))}
               {anime.airingStatus && <span className="meta-chip meta-chip-status">{anime.airingStatus}</span>}
               {typeof anime.score === 'number' && anime.score > 0 && (
-                <span className="meta-chip meta-chip-score" title="Community score (MyAnimeList via Jikan)">
+                <span className="meta-chip meta-chip-score" title="Community score (MyAnimeList via Tenrai)">
                   <Star size={12} aria-hidden="true" fill="currentColor" /> {anime.score.toFixed(2)}
                 </span>
               )}
@@ -235,7 +235,7 @@ export function AnimeDetailPage() {
             <div className="broadcast-box" role="note">
               <div className="broadcast-head">
                 <Tv size={15} aria-hidden="true" /> <strong>Broadcast slot</strong>
-                <span className="broadcast-provider">MyAnimeList via Jikan</span>
+                <span className="broadcast-provider">MyAnimeList via Tenrai</span>
               </div>
               {broadcastSlot ? (
                 <p className="broadcast-slot">

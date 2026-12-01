@@ -1,13 +1,19 @@
 /**
- * Jikan v4 (https://jikan.moe) catalog adapter.
+ * Catalog adapter for the MyAnimeList catalogue via Tenrai (https://tenrai.org),
+ * the schema-compatible successor to the Jikan public API (api.jikan.moe),
+ * which was discontinued on 2026-10-01. Implements the Jikan v4 schema at
+ * https://api.tenrai.org/v1 — same payloads, no key required.
  *
  * The UI never sees provider response shapes — everything goes through
  * `normalizeJikanAnime`. Handles timeouts, rate limits, malformed payloads,
  * and keeps a short-lived in-memory cache to avoid hammering the API.
+ *
+ * Stored identifiers keep the historical `jikan:` prefix on purpose: user
+ * libraries and exported backups reference them, so they are not renamed.
  */
 import type { AnimeMetadata } from '../types';
 
-const API_BASE = 'https://api.jikan.moe/v4';
+const API_BASE = 'https://api.tenrai.org/v1';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const CACHE_MAX = 200;
 const DEFAULT_TIMEOUT_MS = 12_000;

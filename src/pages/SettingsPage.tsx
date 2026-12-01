@@ -176,8 +176,9 @@ export function SettingsPage() {
         </h2>
         <p className="muted-note">
           Everything you track is stored in this browser's local storage. There is no account, no server and no
-          analytics. Catalog lookups go to <code>api.jikan.moe</code> (a free, unofficial MyAnimeList API) and never
-          include your library. Clearing browser storage or using a private window will discard your data — export a
+          analytics. Catalog lookups go to <code>api.tenrai.org</code> (the free, unofficial, Jikan v4-compatible
+          successor to the discontinued api.jikan.moe) and never include your library. Clearing browser storage or
+          using a private window will discard your data — export a
           backup regularly.
         </p>
       </section>
@@ -197,7 +198,7 @@ export function SettingsPage() {
       <section className="panel" aria-labelledby="about-heading">
         <h2 id="about-heading" className="panel-title">About</h2>
         <p className="muted-note">
-          Anime Tracker v1.0.0 — a local-first tracker built with React. Metadata from MyAnimeList via the Jikan API.
+          Anime Tracker v1.0.0 — a local-first tracker built with React. Metadata from MyAnimeList via the Tenrai API.
           Unofficial fan project; not affiliated with MyAnimeList or TV Tokyo. Scores and episode counts are provider
           data.
         </p>

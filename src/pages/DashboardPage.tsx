@@ -285,7 +285,7 @@ export function DashboardPage() {
                 </ul>
                 <p className="panel-foot-note">
                   <TriangleAlert size={12} aria-hidden="true" /> Provider-supplied weekly broadcast slots (MyAnimeList
-                  via Jikan), shown in the timezone the provider reports. Not confirmed next-episode dates — they can
+                  via Tenrai), shown in the timezone the provider reports. Not confirmed next-episode dates — they can
                   shift.
                 </p>
               </>
@@ -320,7 +320,7 @@ function TileLink({
 }
 
 /**
- * P2: very basic recommendations from MyAnimeList members' lists (via Jikan),
+ * P2: very basic recommendations from MyAnimeList members' lists (via Tenrai),
  * seeded by the user's highest-rated tracked titles. Clearly labeled, never
  * presented as AI insight, hidden entirely on failure.
  */
@@ -433,7 +433,7 @@ function Recommendations() {
         </ul>
       )}
       <p className="panel-foot-note">
-        Basic recommendations from MyAnimeList members' lists via Jikan, seeded by your highest-rated titles. Not
+        Basic recommendations from MyAnimeList members' lists via Tenrai, seeded by your highest-rated titles. Not
         AI-generated, and not personalized beyond that.
       </p>
     </section>

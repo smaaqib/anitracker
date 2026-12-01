@@ -1,7 +1,11 @@
-// Normalizing client for the Jikan v4 API (MyAnimeList, no key required).
-// The UI never sees provider shapes. Responses are cached in memory for a few
-// minutes; the saved library itself lives in SharedPreferences and never
-// needs the network.
+// Normalizing client for the MyAnimeList catalogue via Tenrai
+// (https://tenrai.org) — the Jikan v4-compatible successor to the Jikan
+// public API (api.jikan.moe), which was discontinued on 2026-10-01.
+// Tenrai serves the same v4 schema at https://api.tenrai.org/v1; no key
+// required. The UI never sees provider shapes. Responses are cached in
+// memory for a few minutes; the saved library itself lives in
+// SharedPreferences and never needs the network.
+// Stored identifiers keep the historical 'jikan' prefix on purpose.
 
 import 'dart:async';
 import 'dart:convert';
@@ -32,7 +36,7 @@ class JikanClient {
   JikanClient({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
-  static const _baseUrl = 'https://api.jikan.moe/v4';
+  static const _baseUrl = 'https://api.tenrai.org/v1';
   static const _ttlMs = 5 * 60 * 1000;
   static const _maxCache = 200;
 

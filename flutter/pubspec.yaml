@@ -1,5 +1,5 @@
 name: anime_tracker
-description: Local-first anime tracker. Your library lives on your device; catalog via Jikan (MyAnimeList).
+description: Local-first anime tracker. Your library lives on your device; catalog via Tenrai (MyAnimeList).
 publish_to: 'none'
 version: 1.0.0+1
 

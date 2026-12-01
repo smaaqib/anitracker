@@ -1,4 +1,4 @@
-// Discover: live catalog search via Jikan with debounce, honest error
+// Discover: live catalog search via Tenrai with debounce, honest error
 // states, and a manual-add fallback that works fully offline.
 
 import 'dart:async';
@@ -121,7 +121,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('CATALOG · MYANIMELIST VIA JIKAN',
+                    Text('CATALOG · MYANIMELIST VIA TENRAI',
                         style: TextStyle(
                             fontSize: 10,
                             letterSpacing: 1.4,
@@ -194,7 +194,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Results come live from MyAnimeList via the free Jikan API — no account or key needed. If the catalog is unavailable, add titles manually.',
+              'Results come live from MyAnimeList via the free Tenrai API — no account or key needed. If the catalog is unavailable, add titles manually.',
               style: TextStyle(
                   fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
@@ -219,7 +219,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         final (title, hint, icon) = switch (_errorKind) {
           CatalogErrorKind.rateLimited => (
               'Rate limited by the catalog',
-              'Jikan allows only a few requests per second. Wait a few seconds and retry — or add the title manually.',
+              'The catalog service rate-limits requests (public tier: 4 per second). Wait a few seconds and retry — or add the title manually.',
               Icons.timer_outlined,
             ),
           CatalogErrorKind.network => (

@@ -276,7 +276,7 @@ class SettingsScreen extends StatelessWidget {
                   value: 'SharedPreferences on this device only — no account, no analytics, no sync'),
               _InfoLine(
                   label: 'CATALOG',
-                  value: 'MyAnimeList data via the free Jikan API v4 (no key required)'),
+                  value: 'MyAnimeList data via the free Tenrai API (Jikan v4 schema, no key required)'),
               _InfoLine(
                   label: 'YOUR DATA',
                   value: 'Stays on this device until you export it. Uninstalling deletes it.'),

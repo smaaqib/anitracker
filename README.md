@@ -1,6 +1,6 @@
 # Anime Tracker
 
-A calm, local-first anime tracker for the browser. Search the MyAnimeList catalog (via the free [Jikan](https://jikan.moe) API — no account, no API key), add titles to your library, log episodes, rate what you finish, and see statistics computed from your own data.
+A calm, local-first anime tracker for the browser. Search the MyAnimeList catalog (via [Tenrai](https://tenrai.org) — the free, no-key, Jikan v4-compatible API that succeeded the discontinued api.jikan.moe — no account, no API key), add titles to your library, log episodes, rate what you finish, and see statistics computed from your own data.
 
 All tracking data lives in **this browser's local storage**. There is no backend, no account and no analytics.
 
@@ -51,7 +51,7 @@ Notes:
 
 - The APK is signed with the **debug key** (no Play signing keystore is configured), so Play Protect
   may warn during install. Uninstalling deletes your data — export a backup first.
-- Catalog search uses MyAnimeList via the free Jikan API and needs a network connection; everything
+- Catalog search uses MyAnimeList via the free Tenrai API and needs a network connection; everything
   already in your library works fully offline.
 - The Flutter project's `android/` scaffold is generated in CI (`flutter create`) and is intentionally
   not committed. To hack on it locally: install Flutter, `cd flutter`, `flutter create --platforms android
@@ -65,7 +65,7 @@ flutter/                The Android app (Dart/Flutter): lib/src/{models,library_
 src/
   types.ts              Shared domain types (AnimeMetadata vs LibraryEntry — provider vs user data)
   domain/               Pure, unit-tested logic: library ops, stats, sanitize/migrate, JSON/CSV transfer
-  catalog/jikan.ts      Jikan v4 adapter: timeout, short-lived cache, normalization, typed errors
+  catalog/jikan.ts      Tenrai (Jikan v4-compatible) adapter: timeout, short-lived cache, normalization, typed errors
   persistence/storage.ts  localStorage repository (corrupt/future-version data set aside, never crashed on)
   state/AppContext.tsx  App state + persistence effect + toasts
   components/           Shell, modal, poster, stepper, tracking panel, …
@@ -76,14 +76,14 @@ src/
 ## Design decisions & assumptions
 
 - **Local-first, no accounts, no sync.** Clearing browser storage loses data — export a backup from Settings → Library backup.
-- **Provider honesty.** Unknown metadata is omitted, never faked. Episode totals/scores belong to MyAnimeList via Jikan and may be incomplete. Broadcast info is shown as the provider's weekly slot with its timezone, never as a confirmed release date or countdown. Watch time is deliberately not estimated.
+- **Provider honesty.** Unknown metadata is omitted, never faked. Episode totals/scores belong to MyAnimeList via Tenrai and may be incomplete. Broadcast info is shown as the provider's weekly slot with its timezone, never as a confirmed release date or countdown. Watch time is deliberately not estimated.
 - **One entry per stable id.** Re-adding a tracked title never creates duplicates; re-adding refreshes cached catalog metadata only.
 - **Completion rule.** Moving an entry to Completed raises saved progress to a known catalog total (never lowers it), sets the completion date, and toasts what happened. Progress may exceed a shrunken catalog total; it is preserved with an explicit warning chip, per the "don't silently discard user data" rule.
 - **Import rule.** Imports are validated record-by-record and summarized (new / duplicates / invalid) before anything is written. Duplicates can skip (your entry wins) or replace (backup wins). An unreadable or all-invalid file changes nothing.
-- **Roadmap notes (not implemented):** calendar reminders (needs reliable per-episode dates; Jikan supplies weekly slots, not confirmed dates) and CSV *import* (format zoo; JSON is the round-trip format). Recommendations are intentionally basic and labeled as such.
+- **Roadmap notes (not implemented):** calendar reminders (needs reliable per-episode dates; the provider supplies weekly slots, not confirmed dates) and CSV *import* (format zoo; JSON is the round-trip format). Recommendations are intentionally basic and labeled as such.
 
 ## Data & privacy
 
-Stored: your library, preferences — under the `anitracker.data.v1` localStorage key. Network: search/detail/recommendation calls to `api.jikan.moe` only, which never include your library. The app works fully offline once your library is loaded; catalog features degrade to a retryable error state.
+Stored: your library, preferences — under the `anitracker.data.v1` localStorage key. Network: search/detail/recommendation calls to `api.tenrai.org` only, which never include your library. The app works fully offline once your library is loaded; catalog features degrade to a retryable error state.
 
 Unofficial fan project; not affiliated with MyAnimeList. Other trademarks belong to their owners.

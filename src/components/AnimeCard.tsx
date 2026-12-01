@@ -25,7 +25,7 @@ export function AnimeCard({ anime, tracked, onQuickAdd }: AnimeCardProps) {
         <div className="anime-card-meta">{meta || 'Format unknown'}</div>
         <div className="anime-card-foot">
           {typeof anime.score === 'number' && anime.score > 0 ? (
-            <span className="score-chip" title="Community score (MyAnimeList via Jikan)">
+            <span className="score-chip" title="Community score (MyAnimeList via Tenrai)">
               <Star size={13} aria-hidden="true" fill="currentColor" /> {anime.score.toFixed(2)}
             </span>
           ) : (

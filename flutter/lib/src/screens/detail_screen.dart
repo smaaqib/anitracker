@@ -289,7 +289,7 @@ class _BroadcastPanel extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           Text(
-            'General weekly slot as reported by MyAnimeList via Jikan — not a confirmed next-episode release date. Slots can shift; check the source link.',
+            'General weekly slot as reported by MyAnimeList via Tenrai — not a confirmed next-episode release date. Slots can shift; check the source link.',
             style: TextStyle(
                 fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),

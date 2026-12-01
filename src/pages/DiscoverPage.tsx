@@ -37,7 +37,7 @@ function errorContent(error: CatalogError | null, query: string) {
     case 'rate_limited':
       return {
         title: 'Rate limited by the catalog',
-        hint: 'Jikan allows only a few requests per second. Wait a few seconds and retry — or add the title manually.',
+        hint: 'The catalog service rate-limits requests (public tier: 4 per second). Wait a few seconds and retry — or add the title manually.',
       };
     case 'timeout':
       return { title: 'The catalog took too long', hint: 'Check your connection and retry — or add the title manually.' };
@@ -104,7 +104,7 @@ export function DiscoverPage() {
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">Catalog · MyAnimeList via Jikan</p>
+          <p className="eyebrow">Catalog · MyAnimeList via Tenrai</p>
           <h1 className="page-title">Discover</h1>
         </div>
         <button type="button" className="btn btn-ghost" onClick={() => setManualOpen(true)}>
@@ -152,7 +152,7 @@ export function DiscoverPage() {
             ))}
           </div>
           <p id="discover-attribution" className="muted-note">
-            Search results come live from MyAnimeList via the free Jikan API — no account or key needed. If the
+            Search results come live from MyAnimeList via the free Tenrai API — no account or key needed. If the
             catalog is unavailable, you can always add titles manually.
           </p>
         </section>
@@ -228,7 +228,7 @@ export function DiscoverPage() {
           </div>
           <p id="discover-attribution" className="muted-note center">
             <CloudOff size={13} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 4 }} />
-            Data from MyAnimeList via Jikan. Scores and episode counts belong to the provider and may be incomplete.
+            Data from MyAnimeList via Tenrai. Scores and episode counts belong to the provider and may be incomplete.
           </p>
         </>
       )}

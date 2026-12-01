@@ -172,7 +172,7 @@ jobs:
 
             **What it is:** a local-first anime tracker — your library, notes,
             ratings and progress are stored on the device only. Catalog search
-            uses MyAnimeList via the free Jikan API and needs a network
+            uses MyAnimeList via the free Tenrai API (Jikan v4-compatible) and needs a network
             connection; everything already in your library works fully offline.
             No account, no analytics, nothing leaves the phone except catalog
             lookups. JSON backups round-trip with the web app's exports.

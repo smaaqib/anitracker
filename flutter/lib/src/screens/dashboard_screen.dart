@@ -125,7 +125,7 @@ class DashboardScreen extends StatelessWidget {
                   _AiringRow(item: item, onOpenDetail: onOpenDetail),
                 const SizedBox(height: 4),
                 Text(
-                  'Provider-supplied weekly broadcast slots (MyAnimeList via Jikan), in the timezone the provider reports. Not confirmed next-episode dates — they can shift.',
+                  'Provider-supplied weekly broadcast slots (MyAnimeList via Tenrai), in the timezone the provider reports. Not confirmed next-episode dates — they can shift.',
                   style: TextStyle(
                       fontSize: 10.5, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
@@ -355,7 +355,7 @@ class _RecentRow extends StatelessWidget {
   }
 }
 
-/// Recommendations from MyAnimeList members' lists via Jikan, seeded by your
+/// Recommendations from MyAnimeList members' lists via Tenrai, seeded by your
 /// highest-rated catalog titles. Explicitly NOT AI-generated.
 class _RecommendationsBlock extends StatefulWidget {
   const _RecommendationsBlock({required this.items, required this.onOpenDetail});
@@ -404,7 +404,7 @@ class _RecommendationsBlockState extends State<_RecommendationsBlock> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               child: Text(
-                'From MyAnimeList members’ lists via Jikan, based on your highest-rated titles. Not AI-generated, not personalized beyond that.',
+                'From MyAnimeList members’ lists via Tenrai, based on your highest-rated titles. Not AI-generated, not personalized beyond that.',
                 style: TextStyle(
                     fontSize: 10.5, color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
